@@ -249,7 +249,80 @@ test('[Tracking] a manager who always follows the advice averages 0.00 pull-to-c
     const page = (await res.req('GET', `/researcher/tracking/${sid}`, undefined, { raw: true })).text;
     assert.match(page, /<svg[^>]+role="img"/);
     for (let p = 1; p <= 5; p++) assert.match(page, new RegExp(`Part ${p}: C[0-4]`));
-    assert.match(page, /periods without flawed advice/);
-    assert.match(page, /flawed advice, not averaged/);
+    assert.match(page, /periods without wrong advice on purpose/);
+    assert.match(page, /wrong advice on purpose, not averaged/);
+  } finally { await a.close(); }
+});
+
+test('[Researcher pages] Overview: three cards first, latest 5 sessions with progress, everything else in a closed Advanced section; tracking: chart and score cards first', async () => {
+  const a = await startApp();
+  try {
+    // five single-condition sessions, then one all-conditions session stopped after 18 of 30 periods
+    const singles = [];
+    for (const cond of ['C0', 'C1', 'C2', 'C3', 'C4']) {
+      const x = new Client(a.base); await x.openDemo(cond, 'm5'); await x.post('/api/p/consent', { agree: true, adult: true });
+      singles.push(a.db.prepare('SELECT session_id, participant_id FROM participant_sessions ORDER BY rowid DESC').get());
+    }
+    const c = new Client(a.base); await c.openDemo('all', 'm5');
+    let s = await c.post('/api/p/consent', { agree: true, adult: true });
+    let decided = 0;
+    for (let g = 0; g < 200 && decided < 18; g++) {
+      if (s.step === 'instructions') s = await c.post('/api/p/continue', { from: 'instructions' });
+      else if (s.step === 'comprehension') s = await c.post('/api/p/comprehension', { answers: M5_ANSWERS });
+      else if (s.step === 'round' && !s.result) { s = await c.post('/api/p/round', { phase: s.phase, round: s.round, part: s.part, order: '100', requestId: `${s.part}-${s.round}`, clientMs: 1000 }); decided++; }
+      else if (s.step === 'round') s = await c.post('/api/p/next', { phase: s.phase, round: s.round, part: s.part });
+      else if (s.step === 'part_questionnaire') s = await c.post('/api/p/part-questionnaire', { answers: Object.fromEntries(s.items.map((i) => [i.id, 4])) });
+      else if (s.step === 'part_intro') s = await c.post('/api/p/continue', { from: 'part_intro' });
+      else break;
+    }
+    assert.equal(decided, 18);
+    const all = a.db.prepare("SELECT session_id, participant_id FROM participant_sessions WHERE design = 'all'").get();
+
+    const r = new Client(a.base); await r.login();
+    const html = (await r.req('GET', '/researcher', undefined, { raw: true })).text;
+    const text = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    // one-line warning with a link to Configuration
+    assert.equal((html.match(/class="warn"/g) || []).length, 1);
+    assert.match(html, /<p class="warn">Test mode: settings are waiting for approval\. <a href="\/researcher\/config">Configuration<\/a><\/p>/);
+    // the three cards in order, then the Advanced section, closed
+    const at = (needle) => { const i = html.indexOf(needle); assert.ok(i >= 0, needle); return i; };
+    const adv = at('<details class="advanced"><summary>Advanced</summary>');
+    assert.ok(at('<h2>Start a simulation</h2>') < at('<h2>See how managers decided</h2>'));
+    assert.ok(at('<h2>See how managers decided</h2>') < at('<h2>Compare the advice</h2>'));
+    assert.ok(at('<h2>Compare the advice</h2>') < adv);
+    assert.ok(at('One manager, all conditions (real sales data)</button>') < adv);
+    assert.ok(at('href="/researcher/compare">Compare conditions</a>') < adv);
+    for (const inside of ['>Open C0</button>', '>M5: open C4</button>', '>Open random (test stream)</button>', 'Simulated scenario', '<h2>Progress</h2>', 'Config version', '<h2>Reset test data</h2>'])
+      assert.ok(at(inside) > adv, inside);
+    assert.equal((html.match(/value="all"/g) || []).length, 1); // the main button is not repeated under Advanced
+    // latest 5 sessions, newest first, each with status, progress and a link to Decision tracking
+    const cards = html.slice(0, adv);
+    const listed = [...cards.matchAll(/href="\/researcher\/tracking\/([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(listed, [all.session_id, ...singles.slice(1).reverse().map((x) => x.session_id)]);
+    assert.ok(!cards.includes(singles[0].participant_id));
+    assert.match(text(cards), new RegExp(`${all.participant_id} All conditions · in progress · test 18 of 30 periods`));
+    assert.match(text(cards), new RegExp(`${singles[4].participant_id} C4 · in progress · test 0 of 30 periods`));
+    // progress counts include the all-conditions session
+    assert.match(html, /<tr><th>All conditions \(one manager\)<\/th><td>1<\/td><td>0<\/td><td>0<\/td><td>0<\/td><td>1<\/td><\/tr>/);
+    assert.match(html, /<caption>Test sessions<\/caption>[\s\S]*<tr><th>All sessions<\/th><td>6<\/td><td>0<\/td><td>0<\/td><td>0<\/td><td>6<\/td><\/tr>/);
+
+    // Decision tracking: chart, "descriptive" note, then the three score cards, then closed detail sections
+    const t = (await r.req('GET', `/researcher/tracking/${all.session_id}`, undefined, { raw: true })).text;
+    const ti = (needle) => { const i = t.indexOf(needle); assert.ok(i >= 0, needle); return i; };
+    const firstDetails = ti('<details class="more">');
+    assert.ok(ti('<svg') < ti('Descriptive, not proof of bias.'));
+    assert.ok(ti('Descriptive, not proof of bias.') < ti('<h2>Pull-to-center</h2>'));
+    assert.ok(ti('<h2>Pull-to-center</h2>') < ti('<h2>Possible anchoring</h2>'));
+    assert.ok(ti('<h2>Possible anchoring</h2>') < ti('<h2>Loss framing</h2>'));
+    assert.ok(ti('<h2>Loss framing</h2>') < firstDetails);
+    assert.equal((t.slice(0, firstDetails).match(/Periods used: /g) || []).length, 3);
+    for (const sum of ['Summary table', 'Parts side by side', 'Loss framing: both averages', 'Every period', 'How the scores are calculated'])
+      assert.ok(ti(`<summary>${sum}</summary>`) > firstDetails, sum);
+    assert.doesNotMatch(t, /<details[^>]*\bopen\b/);
+    assert.ok(ti('(best target - chosen stock) / (best target - average demand)') > firstDetails); // formulas are in a closed section
+    assert.ok(ti('<caption>Per period</caption>') > firstDetails);
+    // plain words on every researcher page a researcher reads
+    for (const p of ['/researcher', '/researcher/tracking', `/researcher/tracking/${all.session_id}`, '/researcher/compare', '/researcher/compare?round=5&stock=40'])
+      assert.doesNotMatch(text((await r.req('GET', p, undefined, { raw: true })).text), /Q\*|S\*|flawed/i, p);
   } finally { await a.close(); }
 });

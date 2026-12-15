@@ -29,3 +29,20 @@ form.buttons { margin-bottom: 0.5rem; }
 .legend .k-best { border-top: 3px dashed #2e7d32; }
 .legend .k-advice { border-top-color: #e08a00; }
 .legend .k-flaw { width: 10px; height: 10px; border: 2px solid #b42318; border-radius: 50%; }
+.warn a { font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; align-items: stretch; }
+.card { background: #fff; border: 1px solid #ccd; border-radius: 8px; padding: 1rem 1.25rem; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+.card h2 { margin: 0 0 0.6rem; font-size: 1.3rem; }
+.card .hint, .card .used { color: #4a5361; font-size: 0.9rem; }
+button.primary, a.cta { display: inline-block; background: #1f4e9c; color: #fff; border: 0; border-radius: 6px; padding: 0.7rem 1.1rem; font-size: 1.05rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+button.primary:hover, a.cta:hover { background: #173d7a; }
+ul.sessions { list-style: none; padding: 0; margin: 0 0 0.5rem; }
+ul.sessions li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; padding: 0.35rem 0; border-bottom: 1px solid #e4e6ea; }
+ul.sessions li a { font-weight: 600; }
+ul.sessions .progress { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score .big { font-size: 2.2rem; font-weight: 700; margin: 0.2rem 0 0.4rem; font-variant-numeric: tabular-nums; }
+.note { background: #eef2f8; border-left: 4px solid #1f4e9c; padding: 0.5rem 0.75rem; }
+details.advanced, details.more { background: #fff; border: 1px solid #ccd; border-radius: 6px; padding: 0.5rem 1rem; margin: 0 0 0.75rem; }
+details > summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; }
+details[open] > summary { margin-bottom: 0.5rem; }
+details.advanced h2 { font-size: 1.15rem; margin-top: 1.2rem; }

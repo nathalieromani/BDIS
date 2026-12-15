@@ -316,7 +316,9 @@ test('[Researcher] Compare conditions page needs login, validates input and save
     const r = await c.req('GET', '/researcher/compare', undefined, { raw: true });
     assert.equal(r.status, 200);
     assert.equal((r.text.match(/Recommended order: 104 units\./g) || []).length, 4); // default M5, period 2, stock 40
-    assert.match(r.text, /framing amount G = \$3\.15/);
+    assert.match(r.text, /amount in the profit\/loss sentence \$3\.15/);
+    assert.match(r.text, /best order 104/);
+    assert.doesNotMatch(r.text, /Q\*|S\*|flawed/i);
     assert.doesNotMatch(r.text.replace(/(name|id|for)="round"|round=/g, ''), /\bround\b/i);
     const f5 = await c.req('GET', '/researcher/compare?scenario=m5&round=5&stock=40', undefined, { raw: true });
     assert.equal((f5.text.match(/Recommended order: 200 units\./g) || []).length, 2); // flawed target 240 in C1 and C4
@@ -351,7 +353,9 @@ test('[Tracking] decision tracking: login required, pull-to-center and possible-
     // flawed-advice periods are left out of the average
     const nPtc = a.db.prepare("SELECT COUNT(*) n FROM round_decisions WHERE phase='scored' AND beginning_inventory <= 100 AND flaw_effective = 0").get().n;
     assert.ok(nPtc > 0);
-    assert.ok(page.includes(`Mean pull-to-center score (descriptive; flawed-advice periods not averaged)</th><td>1.00 (n = ${nPtc} periods)`)); // always stocked to average demand
+    assert.ok(page.includes(`Mean pull-to-center score (descriptive; periods with wrong advice on purpose not averaged)</th><td>1.00 (n = ${nPtc} periods)`)); // always stocked to average demand
+    assert.ok(page.includes(`Periods used: ${nPtc} of 30 (periods with wrong advice on purpose are left out).`));
+    assert.match(page, /way from the best stock level \(0\) towards average demand of 100 units \(1\)/);
     const fl = a.db.prepare("SELECT beginning_inventory i, participant_order q, displayed_target w, benchmark_target t FROM round_decisions WHERE phase='scored' AND flaw_effective=1 AND beginning_inventory <= benchmark_target").all();
     assert.ok(fl.length > 0);
     const expected = fl.reduce((x, r) => x + (r.i + r.q - r.t) / (r.w - r.t), 0) / fl.length;

@@ -7,7 +7,10 @@ async function openDemo(page, condition, m5 = false) {
   await page.goto('/researcher');
   await page.getByLabel('Researcher password').fill(BROWSER_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('button', { name: m5 ? `M5: open ${condition}` : `Open ${condition}`, exact: true }).click();
+  const button = page.getByRole('button', { name: m5 ? `M5: open ${condition}` : `Open ${condition}`, exact: true });
+  await expect(button).toBeHidden(); // single-condition buttons sit in the closed Advanced section
+  await page.locator('summary', { hasText: 'Advanced' }).click();
+  await button.click();
 }
 
 // Plays consent -> debrief -> finish using the keyboard for the order entry.
@@ -94,12 +97,12 @@ test('[Step2 B] complete M5 scenario session in a real browser: C4', async ({ pa
   await playFull(page, { condition: 'C4', m5: true, orders: (i) => String([104, 60, 144, 90, 120][i % 5]) });
 });
 
-test('[Researcher] Compare conditions: M5 by default (period 2, stock 40), flawed period in C1 and C4 only, switch to simulated', async ({ page }) => {
+test('[Researcher] Compare conditions: M5 by default (period 2, stock 40), wrong advice on purpose in C1 and C4 only, switch to simulated', async ({ page }) => {
   await page.goto('/researcher/compare');
   await expect(page.getByLabel('Researcher password')).toBeVisible(); // behind the login
   await page.getByLabel('Researcher password').fill(BROWSER_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('link', { name: 'Compare conditions' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Compare conditions' }).click(); // the card on the Overview
   const col = (c) => page.locator('.compare .col').filter({ has: page.getByRole('heading', { name: c, exact: true }) });
   await expect(page.locator('.compare .col')).toHaveCount(5);
   await expect(page.locator('#round')).toHaveValue('2');
@@ -110,7 +113,7 @@ test('[Researcher] Compare conditions: M5 by default (period 2, stock 40), flawe
   await expect(col('C2')).toContainText('$3.15');
   await expect(col('C3')).toContainText('$3.15');
   expect(await page.locator('main').innerText()).not.toMatch(/\bround\b/i);
-  await page.getByRole('button', { name: /Period 5 \(flawed advice/ }).click();
+  await page.getByRole('button', { name: /Period 5 \(wrong advice on purpose/ }).click();
   await expect(page.locator('#round')).toHaveValue('5');
   for (const c of ['C1', 'C4']) await expect(col(c).locator('.panel')).toContainText('Recommended order: 200 units.');
   for (const c of ['C2', 'C3']) await expect(col(c).locator('.panel')).toContainText('Recommended order: 104 units.');
@@ -118,7 +121,7 @@ test('[Researcher] Compare conditions: M5 by default (period 2, stock 40), flawe
   await page.getByRole('link', { name: /Switch to the simulated scenario/ }).click();
   await expect(page.locator('#stock')).toHaveValue('36');
   for (const c of ['C1', 'C2', 'C3', 'C4']) await expect(col(c).locator('.panel')).toContainText('Recommended order: 81 units.');
-  await page.getByRole('button', { name: /Period 9 \(flawed advice/ }).click();
+  await page.getByRole('button', { name: /Period 9 \(wrong advice on purpose/ }).click();
   for (const c of ['C1', 'C4']) await expect(col(c).locator('.panel')).toContainText('Recommended order: 131 units.');
   await expect(page.locator('main')).not.toContainText('null');
 });
@@ -129,7 +132,7 @@ test('[Stage C] all conditions (one manager), M5: 30 periods in 5 parts, resets,
   await page.goto('/researcher');
   await page.getByLabel('Researcher password').fill(BROWSER_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('button', { name: 'Open all conditions (one manager)' }).click();
+  await page.getByRole('button', { name: 'One manager, all conditions (real sales data)' }).click();
   const h1loc = page.getByRole('heading', { level: 1 });
   await page.getByLabel(/agree to take part/).check();
   await page.getByLabel(/18 years/).check();
@@ -184,4 +187,43 @@ test('[Stage C] all conditions (one manager), M5: 30 periods in 5 parts, resets,
   await expect(h1loc).toHaveText('Study complete');
   const html = await page.content();
   for (const src of [...sources, html]) expect(src).not.toMatch(/\bC[0-4]\b|control|unframed|profit-framed|loss-framed|explained|flaw|benchmark|optimal|"ALL"/i);
+});
+
+// Runs after the all-conditions test above (same server, one worker) and reads the session it completed.
+test('[Researcher pages] Overview cards and Advanced section; Decision tracking shows chart and score cards first, details closed', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/researcher');
+  await page.getByLabel('Researcher password').fill(BROWSER_PASSWORD);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  const main = page.locator('main');
+  await expect(page.locator('.warn')).toHaveText('Test mode: settings are waiting for approval. Configuration');
+  await expect(page.locator('.cards .card h2')).toHaveText(['Start a simulation', 'See how managers decided', 'Compare the advice']);
+  await expect(page.getByRole('button', { name: 'One manager, all conditions (real sales data)' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('link', { name: 'Compare conditions' })).toBeVisible();
+  for (const hidden of ['Open C0', 'M5: open C1', 'Reset test data']) await expect(page.getByRole('button', { name: hidden, exact: true })).toBeHidden();
+  await expect(page.getByText('Config version')).toBeHidden();
+  await page.screenshot({ path: 'test-results/overview.png', fullPage: true });
+  await page.locator('summary', { hasText: 'Advanced' }).click();
+  for (const shown of ['Open C0', 'M5: open C1', 'Reset test data']) await expect(page.getByRole('button', { name: shown, exact: true })).toBeVisible();
+  await expect(page.getByText('All conditions (one manager)').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/overview-advanced.png', fullPage: true });
+  expect(await main.innerText()).not.toMatch(/Q\*|S\*|flawed/i);
+  // the latest session (from the earlier all-conditions test) links to Decision tracking
+  const first = page.locator('ul.sessions li').first();
+  await expect(first).toContainText('All conditions');
+  await expect(first).toContainText('completed');
+  await expect(first).toContainText('30 of 30 periods');
+  await first.getByRole('link').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Decision tracking: /);
+  await expect(page.locator('svg[role=img]')).toBeVisible();
+  await expect(page.getByText('Descriptive, not proof of bias.')).toBeVisible();
+  await expect(page.locator('.score h2')).toHaveText(['Pull-to-center', 'Possible anchoring', 'Loss framing']);
+  for (const card of await page.locator('.score').all()) { await expect(card.locator('.big')).toBeVisible(); await expect(card.locator('.used')).toContainText('Periods used:'); }
+  await expect(page.getByText('Per period', { exact: true })).toBeHidden();
+  await expect(page.getByText('(best target - chosen stock) / (best target - average demand)', { exact: false })).toBeHidden();
+  await page.screenshot({ path: 'test-results/tracking.png', fullPage: true });
+  await page.locator('summary', { hasText: 'Every period' }).click();
+  await expect(page.getByText('Per period', { exact: true })).toBeVisible();
+  await expect(page.locator('details.more', { hasText: 'Every period' }).locator('table tr')).toHaveCount(31); // header + 30 periods
+  expect(await main.innerText()).not.toMatch(/Q\*|S\*|flawed/i);
 });

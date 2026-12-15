@@ -18,9 +18,13 @@ The app refuses to start without `RESEARCHER_PASSWORD` in `.env` (at least 12 ch
 - Researcher area: http://localhost:3000/researcher (password from `.env`)
 
 ## Try a session (demonstration mode)
-Log in to the researcher area and click **Open C0** ... **Open C4** (or random). The participant flow then opens in the same browser as a test session. Test sessions are always stored as test data, use a separate allocation stream, and can be deleted with **Reset test data**, which never touches research records.
+Log in to the researcher area. The Overview starts with three cards:
 
-**All conditions (one manager)**, under the M5 buttons, plays five parts of 6 periods. Part 1 is always C0; C1-C4 follow in a balanced Latin-square order. The participant sees only "Part k of 5". Stock resets to 40 and leftovers are refunded at the end of each part. Trust questions follow each C1-C4 part. Researcher → **Decision tracking** compares the five parts side by side and shows the loss-framing score.
+- **Start a simulation**: the button **One manager, all conditions (real sales data)** plays five parts of 6 periods with the M5 data. Part 1 is always C0; C1-C4 follow in a balanced Latin-square order. The participant sees only "Part k of 5". Stock resets to 40 and leftovers are refunded at the end of each part. Trust questions follow each C1-C4 part.
+- **See how managers decided**: the 5 latest sessions with status and progress (for example "18 of 30 periods"), each linking to **Decision tracking**. That page shows the chart and three score cards first (pull-to-center, possible anchoring, loss framing); the tables and formulas are in closed sections below.
+- **Compare the advice**: opens **Compare conditions**.
+
+Everything else is in the closed **Advanced** section: single-condition buttons (M5 and simulated scenario), progress tables, versions and **Reset test data**. The participant flow opens in the same browser as a test session. Test sessions are always stored as test data, use a separate allocation stream, and can be deleted with **Reset test data**, which never touches research records.
 
 ## Test
 ```
@@ -29,7 +33,7 @@ npm run test:browser   # complete sessions in C0-C4 and the compare page in Chro
 ```
 
 ## Export
-Researcher area → **Compare conditions** previews the C0-C4 panels for any round and stock (read-only, saves nothing; round 9 shows the flawed advice).
+Researcher area → **Compare conditions** previews the C0-C4 panels for any period and stock (read-only, saves nothing; period 5 with real sales data, or period 9 in the simulated scenario, shows the wrong advice on purpose).
 
 Researcher area → Export: `rounds.csv`, `participants.csv` and `data_dictionary.md`. The default is completed research sessions and scored rounds only. Test, incomplete or withdrawn sessions and practice rounds are added only if you tick them, and every row carries `data_kind` and `session_status`.
 

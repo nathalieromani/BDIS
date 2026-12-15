@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BDIS experiment app (first working version)
 
-## Getting Started
+Research instrument for the bachelor's thesis: a participant is randomly assigned to one of five conditions (C0-C4) and plays a multi-round stock-ordering task with carryover. Every decision is recorded. The design follows `BUILD_BRIEF.md` and the thesis (`docs/thesis-ch1-4.md`).
 
-First, run the development server:
+**Status:** all task values and texts are PROVISIONAL, so research mode is locked and only test sessions run. See `docs/OPEN_DECISIONS.md` and `docs/TODO.md`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Requirements
+Node.js 22.13 or later (`node --version`). No other software. For the browser tests, Google Chrome must be installed (or run `npx playwright install chromium` and set `PW_CHANNEL=chromium`).
+
+## Set up and run (two commands)
+```
+npm run setup    # installs dependencies; creates .env with a random researcher password
+npm start        # http://localhost:3000
+```
+The app refuses to start without `RESEARCHER_PASSWORD` in `.env` (at least 12 characters). Data is stored in `data/bdis.db` (SQLite).
+
+- Participant page: http://localhost:3000/ (shows "not open" while values are provisional)
+- Researcher area: http://localhost:3000/researcher (password from `.env`)
+
+## Try a session (demonstration mode)
+Log in to the researcher area and click **Open C0** ... **Open C4** (or random). The participant flow then opens in the same browser as a test session. Test sessions are always stored as test data, use a separate allocation stream, and can be deleted with **Reset test data**, which never touches research records.
+
+**All conditions (one manager)**, under the M5 buttons, plays five parts of 6 periods. Part 1 is always C0; C1-C4 follow in a balanced Latin-square order. The participant sees only "Part k of 5". Stock resets to 40 and leftovers are refunded at the end of each part. Trust questions follow each C1-C4 part. Researcher → **Decision tracking** compares the five parts side by side and shows the loss-framing score.
+
+## Test
+```
+npm test               # model fixtures, allocation, API, export (node:test)
+npm run test:browser   # complete sessions in C0-C4 and the compare page in Chrome (Playwright)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Export
+Researcher area → **Compare conditions** previews the C0-C4 panels for any round and stock (read-only, saves nothing; round 9 shows the flawed advice).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Researcher area → Export: `rounds.csv`, `participants.csv` and `data_dictionary.md`. The default is completed research sessions and scored rounds only. Test, incomplete or withdrawn sessions and practice rounds are added only if you tick them, and every row carries `data_kind` and `session_status`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Back up
+Stop the app and copy `data/bdis.db` (with any `data/bdis.db-wal` file). While the app runs, use `sqlite3 data/bdis.db ".backup backups/bdis-$(date +%F).db"`.
 
-## Learn More
+## Confirming values (unlocks research mode)
+Edit `config/experiment.json` and `config/wording.json`: replace every `[TO BE COMPLETED ...]` text, then set every `"status"` to `"confirmed"`. Restart the app. Any edit creates a new config version. Each session keeps the version it started with, and a version is frozen once research sessions use it.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Layout
+`src/model.js` inventory model and DP benchmark (one function for recommendation and benchmark) · `src/presentation.js` condition text · `src/sessions.js` session/round logic · `src/db.js` data access · `src/allocation.js` block randomisation · `src/app.js` participant API · `src/researcher.js` researcher area · `src/export.js` CSV · `public/` participant screens · `config/` versioned configuration · `test/` tests.

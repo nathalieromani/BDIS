@@ -1,0 +1,186 @@
+{
+  "note": "Participant-facing text. {NAME} placeholders are filled from config/experiment.json and the model. All PROVISIONAL (brief sections 6, 8, 9 and open decision 8). Text containing [TO BE COMPLETED keeps research mode locked.",
+  "texts": {
+    "panelTitle": {
+      "status": "provisional",
+      "value": "System recommendation"
+    },
+    "c1": {
+      "status": "provisional",
+      "value": "Recommended order: {Q} units."
+    },
+    "c2": {
+      "status": "provisional",
+      "value": "Compared with ordering {R} units, this order is expected to gain ${G} in profit."
+    },
+    "c3": {
+      "status": "provisional",
+      "value": "Compared with this order, ordering {R} units is expected to lose ${G} in profit."
+    },
+    "alreadyEnough": {
+      "status": "provisional",
+      "value": "You already hold enough stock."
+    },
+    "c4Why": {
+      "status": "provisional",
+      "value": "Why: demand is equally likely to be anywhere from {DMIN} to {DMAX} units. A missed sale costs you ${MARGIN} in lost margin. A leftover unit costs ${H} to hold."
+    },
+    "c4Because": {
+      "status": "provisional",
+      "value": "Because a missed sale costs more than a leftover, the system aims for {S} units in stock, above the average demand of {MEAN}."
+    },
+    "c4Flawed": {
+      "status": "provisional",
+      "value": "The system aims for {S} units in stock."
+    },
+    "c4Tail": {
+      "status": "provisional",
+      "value": "You already hold {I}, so it recommends {S} - {I} = {Q}."
+    },
+    "c4AtTarget": {
+      "status": "provisional",
+      "value": "You already hold {I}, which is at or above this target, so it recommends ordering 0."
+    },
+    "consentTitle": {
+      "status": "provisional",
+      "value": "Study information and consent"
+    },
+    "consent": {
+      "status": "provisional",
+      "value": [
+        "This study is part of a bachelor's thesis on decision-making in a stock-ordering simulation. [TO BE COMPLETED: university, researcher name and contact address]",
+        "In a business simulation you will manage the stock of one product over {ROUNDS} periods, after {PRACTICE} practice periods, and then answer a few short questions. This takes about 25-35 minutes.",
+        "All amounts in the simulation are fictional. No real money is paid or lost.",
+        "We record your order decisions, the time you take, and your questionnaire answers under a random code. We do not ask for your name or e-mail address and do not store your IP address.",
+        "Taking part is voluntary. You can stop at any time by closing the window. At the end you can withdraw your data. [TO BE COMPLETED: data storage, retention period and ethics approval reference]"
+      ]
+    },
+    "consentAgree": {
+      "status": "provisional",
+      "value": "I have read the information above and agree to take part."
+    },
+    "consentAdult": {
+      "status": "provisional",
+      "value": "I confirm that I am 18 years of age or older."
+    },
+    "instructions": {
+      "status": "provisional",
+      "value": [
+        "In this business simulation you manage the stock of one product in a shop for {ROUNDS} periods. In each period you decide how many units to order before you know how many customers will come.",
+        "Each period: (1) you see your current stock and order between {OMIN} and {OMAX} units, which arrive immediately; (2) customer demand is revealed; (3) you sell as many units as customers want, up to the units you have.",
+        "Demand is a whole number from {DMIN} to {DMAX}. Every number in that range is equally likely, and demand in one period does not depend on other periods. Your dashboard shows your stock, sales, costs and profit so far, charts of recent demand and stock levels, and a table of past periods. Before period 1 the demand chart shows earlier sales.",
+        "Each unit sold earns ${P}. Each unit ordered costs ${C}. Each unit left unsold at the end of a period costs ${H} to hold and stays in stock for the next period. If demand is higher than your stock, the extra sales are lost.",
+        "Profit in a period = ${P} x units sold - ${C} x units ordered - ${H} x units left over.",
+        "After the last period, every unit still in stock is refunded at ${TV}.",
+        "Your goal is to make as much total profit as possible. First you complete {PRACTICE} practice periods that do not count."
+      ]
+    },
+    "instructionsAdvice": {
+      "status": "provisional",
+      "value": "In each period the dashboard shows a recommended order quantity from a decision-support system. The recommendation comes from a calculation and is not guaranteed to be correct. You are free to order any quantity you choose."
+    },
+    "comprehension": {
+      "status": "provisional",
+      "value": [
+        {
+          "id": "q1",
+          "text": "You buy one unit and sell it in the same period. How much profit does that unit make?",
+          "options": [
+            "${C}",
+            "${MARGIN}",
+            "${P}",
+            "${PC}"
+          ],
+          "answer": 1,
+          "explain": "A unit costs ${C} to order and sells for ${P}, so it makes ${P} - ${C} = ${MARGIN}."
+        },
+        {
+          "id": "q2",
+          "text": "What happens to units that are not sold in a period?",
+          "options": [
+            "They are thrown away.",
+            "They stay in stock for the next period and cost ${H} each to hold.",
+            "They are returned for free.",
+            "They are sold at half price."
+          ],
+          "answer": 1,
+          "explain": "Unsold units carry over to the next period, and each costs ${H} to hold for the period."
+        },
+        {
+          "id": "q3",
+          "text": "How many customers can come in a period?",
+          "options": [
+            "Always exactly {MEAN}.",
+            "Any whole number from 0 to {DMAX}.",
+            "Any whole number from {DMIN} to {DMAX}, all equally likely.",
+            "Mostly close to {DMAX}."
+          ],
+          "answer": 2,
+          "explain": "Demand is a whole number from {DMIN} to {DMAX}, and every number in that range is equally likely."
+        }
+      ]
+    },
+    "trustScale": {
+      "status": "provisional",
+      "value": "1 = strongly disagree, 7 = strongly agree"
+    },
+    "trustItems": {
+      "status": "provisional",
+      "value": [
+        {
+          "id": "trust_1",
+          "text": "The system's recommendations are dependable.",
+          "reverse": false
+        },
+        {
+          "id": "trust_2",
+          "text": "I am confident in the system's recommendations.",
+          "reverse": false
+        },
+        {
+          "id": "trust_3",
+          "text": "I can trust the system's recommendations.",
+          "reverse": false
+        },
+        {
+          "id": "trust_4",
+          "text": "The system's recommendations are reliable.",
+          "reverse": false
+        },
+        {
+          "id": "trust_5",
+          "text": "I am wary of the system's recommendations.",
+          "reverse": true
+        }
+      ]
+    },
+    "familiarityItem": {
+      "status": "provisional",
+      "value": "Before today, how familiar were you with stock-ordering decisions like the ones in this simulation (sometimes called the newsvendor problem)? 0 = not at all, 10 = very familiar"
+    },
+    "riskItem": {
+      "status": "provisional",
+      "value": "In general, how willing are you to take risks? 0 = not at all willing, 10 = very willing"
+    },
+    "commentItem": {
+      "status": "provisional",
+      "value": "Any comments about the simulation? (optional)"
+    },
+    "debrief": {
+      "status": "provisional",
+      "value": [
+        "Thank you for taking part.",
+        "This study looks at how the way information is presented affects stock-ordering decisions. Participants were randomly assigned to one of several versions of the simulation screen.",
+        "[TO BE COMPLETED: contact for questions and for withdrawing data later; quote your participant code {PID}]"
+      ]
+    },
+    "debriefFlaw": {
+      "status": "provisional",
+      "value": "In periods {FLAWED_ROUNDS}, the recommendation you saw was deliberately wrong: it aimed for {FT} units in stock, more than the highest possible demand of {DMAX}. This was done to study how people respond to incorrect advice. In the other periods the recommendation was the order the system calculated as best."
+    },
+    "withdrawText": {
+      "status": "provisional",
+      "value": "If you do not want your answers to be used, you can withdraw them now. Your decisions and answers will be deleted; only a record that a place in the study was used is kept."
+    }
+  }
+}

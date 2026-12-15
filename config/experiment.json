@@ -1,0 +1,196 @@
+{
+  "configVersion": "1.0.0",
+  "note": "Every value has a status. 'provisional' = default from BUILD_BRIEF.md awaiting the student's confirmation. Research mode stays locked while any value or text is provisional. Editing this file creates a new config version.",
+  "parameters": {
+    "price": {
+      "value": 12,
+      "status": "provisional",
+      "label": "Price p ($ per unit sold)"
+    },
+    "unitCost": {
+      "value": 4,
+      "status": "provisional",
+      "label": "Unit cost c ($ per unit ordered)"
+    },
+    "holdingCost": {
+      "value": 4,
+      "status": "provisional",
+      "label": "Holding cost h ($ per leftover unit per round)"
+    },
+    "lostSalePenalty": {
+      "value": 0,
+      "status": "provisional",
+      "label": "Extra lost-sale penalty b ($ per unit)"
+    },
+    "terminalValue": {
+      "value": 4,
+      "status": "provisional",
+      "label": "Refund per unit left after the final round ($, at cost)"
+    },
+    "demandMin": {
+      "value": 50,
+      "status": "provisional",
+      "label": "Demand minimum (whole numbers, equally likely)"
+    },
+    "demandMax": {
+      "value": 150,
+      "status": "provisional",
+      "label": "Demand maximum"
+    },
+    "openingStock": {
+      "value": 40,
+      "status": "provisional",
+      "label": "Opening stock, round 1 (also practice round 1)"
+    },
+    "scoredRounds": {
+      "value": 30,
+      "status": "provisional",
+      "label": "Scored rounds"
+    },
+    "practiceRounds": {
+      "value": 3,
+      "status": "provisional",
+      "label": "Practice rounds (unscored, separate demand, never flawed)"
+    },
+    "orderMin": {
+      "value": 0,
+      "status": "provisional",
+      "label": "Order minimum"
+    },
+    "orderMax": {
+      "value": 300,
+      "status": "provisional",
+      "label": "Order maximum"
+    },
+    "historyLength": {
+      "value": 7,
+      "status": "provisional",
+      "label": "Demand history shown (rounds)"
+    },
+    "flawedAdviceEnabled": {
+      "value": true,
+      "status": "provisional",
+      "label": "Flawed rounds switched on"
+    },
+    "flawedRounds": {
+      "value": [
+        9,
+        13,
+        18,
+        23,
+        27
+      ],
+      "status": "provisional",
+      "label": "Flawed rounds"
+    },
+    "flawedTarget": {
+      "value": 167,
+      "status": "provisional",
+      "label": "Flawed target stock"
+    },
+    "flawedConditions": {
+      "value": [
+        "C1",
+        "C4"
+      ],
+      "status": "confirmed",
+      "label": "Conditions with flawed rounds (thesis 3.5, 3.6, 4.9)"
+    },
+    "adherenceTolerances": {
+      "value": [
+        5,
+        10
+      ],
+      "status": "provisional",
+      "label": "Extra adherence tolerances exported (units)"
+    },
+    "abandonAfterHours": {
+      "value": 24,
+      "status": "provisional",
+      "label": "Active session counts as abandoned after (hours idle)"
+    },
+    "trustItemsEnabled": {
+      "value": true,
+      "status": "provisional",
+      "label": "Trust items (C1-C4)"
+    },
+    "familiarityQuestionEnabled": {
+      "value": false,
+      "status": "provisional",
+      "label": "Familiarity question (0-10)"
+    },
+    "riskQuestionEnabled": {
+      "value": false,
+      "status": "provisional",
+      "label": "Risk willingness question (0-10)"
+    },
+    "scoredSeed": {
+      "value": 20261215,
+      "status": "provisional",
+      "label": "Seed for earlier sales + scored demand (fixed before generation)"
+    },
+    "practiceSeed": {
+      "value": 20261216,
+      "status": "provisional",
+      "label": "Seed for practice demand (fixed before generation)"
+    },
+    "earlierSales": {
+      "value": [
+        66,
+        145,
+        77,
+        59,
+        110,
+        91,
+        67
+      ],
+      "status": "provisional",
+      "label": "Earlier sales shown before round 1"
+    },
+    "scoredDemand": {
+      "value": [
+        84,
+        58,
+        141,
+        69,
+        121,
+        148,
+        86,
+        104,
+        111,
+        94,
+        74,
+        56,
+        77,
+        117,
+        92,
+        75,
+        74,
+        90,
+        136,
+        138,
+        109,
+        121,
+        63,
+        51,
+        100,
+        54,
+        140,
+        55,
+        100,
+        133
+      ],
+      "status": "provisional",
+      "label": "Scored demand sequence (same for every participant)"
+    },
+    "practiceDemand": {
+      "value": [
+        128,
+        103,
+        105
+      ],
+      "status": "provisional",
+      "label": "Practice demand sequence"
+    }
+  }
+}

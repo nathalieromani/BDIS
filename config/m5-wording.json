@@ -1,0 +1,78 @@
+{
+  "note": "Wording overrides for the M5 scenario, merged over wording.json. {HDAYS} {HMEAN} {HMIN} {HMAX} {SCENARIO} come from config/m5-scenario.json. All PROVISIONAL.",
+  "texts": {
+    "c4Why": {
+      "status": "provisional",
+      "value": "Why: daily demand over the last {HDAYS} days averaged {HMEAN} units and ranged from {HMIN} to {HMAX}. A missed sale costs you ${MARGIN} in lost margin. A leftover unit costs ${H} to hold."
+    },
+    "instructions": {
+      "status": "provisional",
+      "value": [
+        "In this business simulation you manage the daily stock of one food product in a shop for {ROUNDS} periods. One period is one day. Each period you decide how many units to order before you know how many customers will come.",
+        "Each period: (1) you see your current stock and order between {OMIN} and {OMAX} units, which arrive immediately; (2) customer demand for the day is revealed; (3) you sell as many units as customers want, up to the units you have.",
+        "Your dashboard shows daily demand of the last {HDAYS} days (Day 1 to Day {HDAYS}). Over those days demand averaged {HMEAN} units and ranged from {HMIN} to {HMAX} units. It also shows your stock, sales, costs and profit so far, and a table of past periods.",
+        "Each unit sold earns ${P}. Each unit ordered costs ${C}. Each unit left unsold at the end of a day costs ${H} to hold and stays in stock for the next day. If demand is higher than your stock, the extra sales are lost.",
+        "Profit in a period = ${P} x units sold - ${C} x units ordered - ${H} x units left over.",
+        "After the last period, every unit still in stock is refunded at ${TV}.",
+        "Your goal is to make as much total profit as possible."
+      ]
+    },
+    "comprehension": {
+      "status": "provisional",
+      "value": [
+        {
+          "id": "q1",
+          "text": "You buy one unit and sell it on the same day. How much profit does that unit make?",
+          "options": [
+            "${H}",
+            "${MARGIN}",
+            "${P}",
+            "${PC}"
+          ],
+          "answer": 1,
+          "explain": "A unit costs ${C} to order and sells for ${P}, so it makes ${P} - ${C} = ${MARGIN}."
+        },
+        {
+          "id": "q2",
+          "text": "What happens to units that are not sold in a period?",
+          "options": [
+            "They are thrown away.",
+            "They stay in stock for the next period and cost ${H} each to hold.",
+            "They are returned for free.",
+            "They are sold at half price."
+          ],
+          "answer": 1,
+          "explain": "Unsold units carry over to the next period, and each costs ${H} to hold for the period."
+        },
+        {
+          "id": "q3",
+          "text": "What does the dashboard show about daily demand over the last {HDAYS} days?",
+          "options": [
+            "It was always exactly {HMEAN} units.",
+            "It ranged from {HMIN} to {HMAX} units and averaged {HMEAN}.",
+            "It was never above 50 units.",
+            "It was always above {HMAX} units."
+          ],
+          "answer": 1,
+          "explain": "Over the last {HDAYS} days daily demand ranged from {HMIN} to {HMAX} units and averaged {HMEAN}."
+        }
+      ]
+    },
+    "instructionsAll": {
+      "status": "provisional",
+      "value": [
+        "The simulation has {PARTS} parts of {PER} periods ({ROUNDS} periods in total). Each part continues with the next days of sales.",
+        "At the start of each part your stock is reset to {OPEN} units and your profit for the part starts at $0. At the end of each part, units still in stock are refunded at ${TV} each.",
+        "In some parts the dashboard shows a recommended order quantity from a decision-support system. The recommendation comes from a calculation and is not guaranteed to be correct. You are free to order any quantity you choose. After each of those parts you answer five short questions."
+      ]
+    },
+    "debriefFlaw": {
+      "status": "provisional",
+      "value": "In periods {FLAWED_ROUNDS}, the recommendation you saw was deliberately wrong: it aimed for {FT} units in stock, more than the highest daily demand in the last {HDAYS} days ({HMAX}). This was done to study how people respond to incorrect advice. In the other periods the recommendation was the order the system calculated as best."
+    },
+    "debriefFlawParts": {
+      "status": "provisional",
+      "value": "In {FLAWED_PARTS}, the recommendation you saw was deliberately wrong: it aimed for {FT} units in stock, more than the highest daily demand in the last {HDAYS} days ({HMAX}). This was done to study how people respond to incorrect advice. In the other periods the recommendation was the order the system calculated as best."
+    }
+  }
+}
